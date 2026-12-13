@@ -77,6 +77,55 @@ class TestWebServer(unittest.TestCase):
         self.assertEqual(prev["optimization"]["unallocated_budget_usd"], 0)
         self.assertEqual(len(prev["optimization"]["allocations_json"]), 2)
 
+    def test_analyze_endpoint_with_mocked_llm(self) -> None:
+        turns = [
+            LLMResponse(
+                "gemini", "gemini-3.7-flash", "",
+                [ToolCall("t1", "get_campaign_context", {"request_id": "req_01"})],
+                100, 10, 0, 0.1,
+            ),
+            LLMResponse(
+                "gemini", "gemini-3.7-flash", "",
+                [ToolCall("t2", "optimize_budget_plan", {
+                    "request_id": "req_01",
+                    "eligible_candidates": [
+                        {"ad_id": "ad_clean_product", "scope_id": "scope_us_east"},
+                        {"ad_id": "ad_search_text", "scope_id": "scope_ca_all"},
+                    ],
+                })],
+                150, 20, 0, 0.1,
+            ),
+            LLMResponse(
+                "gemini", "gemini-3.7-flash",
+                json.dumps({
+                    "creative_recommendations_json": [],
+                    "comparisons_json": [
+                        {
+                            "status": "analyzed",
+                            "comparison_id": "ab_01",
+                            "arms": ["ad_clean_product", "ad_promo_banner"],
+                            "varied": ["banner"],
+                            "held_fixed": ["audience"],
+                            "finding": "Fund ad_clean_product.",
+                        }
+                    ],
+                    "evidence_refs_json": [{"source_id": "out_01", "detail": "25 orders"}],
+                    "rationale": "Allocated $120 to East and $80 to Canada within limits.",
+                }),
+                [], 200, 40, 0, 0.1,
+            ),
+        ]
+
+        with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}):
+            llm = LLMClient(provider_chain=[("gemini", "gemini-3.7-flash")], ledger=self.state.ledger)
+            llm._dispatch = lambda *a, **kw: turns.pop(0)
+            with patch.object(self.state, "build_llm", return_value=llm):
+                status, data = self._post_json("/api/analyze", {"request_id": "req_01"})
+                self.assertEqual(status, 200)
+                self.assertEqual(data["mode"], "agent")
+                self.assertEqual(data["validation"]["verdict"], "PASS")
+                self.assertEqual(data["recommendation"]["unallocated_budget_usd"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
