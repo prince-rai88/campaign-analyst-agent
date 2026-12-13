@@ -16,6 +16,10 @@ dependencies = [
 
 [project.scripts]
 campaign-analyst = "campaign_analyst.cli:main"
+campaign-analyst-ui = "campaign_analyst.web.server:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+campaign_analyst = ["web/static/*"]
