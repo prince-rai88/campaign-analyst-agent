@@ -109,6 +109,16 @@ flowchart TD
 
 ## Usage
 
+### Run the Web Dashboard
+
+Launch the local workbench UI to browse requests, preview deterministic allocations, inspect creative assets, probe API keys, and run the AI agent interactively:
+
+```bash
+campaign-analyst-ui --data-dir examples/sample_campaign --port 8000
+```
+
+*(Or without `pip install -e .`: `PYTHONPATH=src python3 -m campaign_analyst.web --data-dir examples/sample_campaign --port 8000`, then open `http://127.0.0.1:8000` in your browser.)*
+
 ### Run on the Included Sample Dataset
 
 ```bash
