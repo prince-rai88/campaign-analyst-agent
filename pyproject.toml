@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campaign-analyst-agent"
+version = "0.1.0"
+description = "Multimodal AI Marketing Campaign Analyst Agent for budget allocation, creative review, and experiment planning."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "python-dotenv>=1.0.0",
+    "pillow>=10.0.0",
+    "opencv-python>=4.8.0",
+]
+
+[project.scripts]
+campaign-analyst = "campaign_analyst.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

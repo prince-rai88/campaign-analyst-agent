@@ -1,0 +1,4 @@
+limit_id,scope_id,ad_id,max_spend_usd,remaining_capacity,effective_on,reported_on,reason
+lim_01,scope_us_east,ad_promo_banner,0,0,2026-11-10,2026-11-10,Image contains unapproved 40% OFF banner overlay violating full-price policy.
+lim_02,scope_ca_all,ad_search_text,80,80,2026-11-11,2026-11-11,Search inventory cap of $80 in Canada.
+lim_03_future,scope_us_east,ad_clean_product,0,0,2026-11-19,2026-11-19,Post-cutoff holdout limit after as_of date.

@@ -1,0 +1,5 @@
+scope_id,request_id,country,region,audience,platform,channel,device,os,language,age_band,eligible,max_spend_usd
+scope_us_east,req_01,US,East,Prospecting,Meta,Feed,Mobile,iOS,en,25-44,1,120
+scope_ca_all,req_01,CA,National,Retargeting,Google,Search,Desktop,All,en,25-54,1,100
+scope_uk_holdout,req_01,UK,London,Prospecting,Meta,Feed,Mobile,Android,en,25-44,0,100
+scope_us_west,req_02,US,West,Prospecting,Meta,Reels,Mobile,All,en,18-34,1,150

@@ -1,0 +1,7 @@
+report_id,delivery_id,metric,numerator,denominator,reported_on,settles_on
+sec_01,del_01,return_rate,1,25,2026-11-12,
+sec_02,del_02,return_rate,1,30,2026-11-12,
+sec_03,del_03,return_rate,1,24,2026-11-13,
+sec_04,del_04,return_rate,1,40,2026-11-12,
+sec_05,del_05,return_rate,,18,2026-11-14,2026-11-20
+sec_06,del_06,return_rate,3,20,2026-11-14,

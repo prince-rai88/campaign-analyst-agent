@@ -1,0 +1,7 @@
+delivery_id,scope_id,ad_id,delivery_date,spend_usd
+del_01,scope_us_east,ad_clean_product,2026-11-05,100
+del_02,scope_us_east,ad_promo_banner,2026-11-05,100
+del_03,scope_ca_all,ad_search_text,2026-11-07,120
+del_04,scope_uk_holdout,ad_clean_product,2026-11-06,80
+del_05,scope_us_west,ad_clean_product,2026-11-12,90
+del_06,scope_us_west,ad_promo_banner,2026-11-12,90

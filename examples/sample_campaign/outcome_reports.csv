@@ -1,0 +1,9 @@
+report_id,delivery_id,event,count,reported_on,settles_on,measurement_definition
+out_01,del_01,fulfilled_order,25,2026-11-12,,Confirmed fulfilled orders
+out_02,del_02,fulfilled_order,30,2026-11-12,,Confirmed fulfilled orders
+out_03,del_03,fulfilled_order,24,2026-11-13,,Confirmed fulfilled orders
+out_04,del_04,fulfilled_order,40,2026-11-12,,Confirmed fulfilled orders
+out_05,del_05,fulfilled_order,,2026-11-14,2026-11-20,Pending settlement window
+out_05_dash,del_05,dashboard_display_count,18,2026-11-14,,Unverified dashboard click-through estimate
+out_06,del_06,fulfilled_order,20,2026-11-14,,Confirmed fulfilled orders
+out_01_future,del_01,fulfilled_order,99,2026-11-20,,Post-cutoff report that must be ignored
