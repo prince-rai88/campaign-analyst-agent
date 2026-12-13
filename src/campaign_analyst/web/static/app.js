@@ -207,9 +207,99 @@ function renderPlanTab(ctx, res, isAgent, allocs) {
   el("tab-plan").innerHTML = html;
 }
 
-function renderDiagnosticsTab() {}
-function renderCreativesTab() {}
-function renderTraceTab() {}
+function renderDiagnosticsTab(ctx, res, isAgent) {
+  const diags = ctx.underperforming_diagnostics || [];
+  const abs = isAgent ? res.recommendation.comparisons || [] : ctx.ab_comparisons || [];
+
+  let html = `<div class="card"><h3>Underperforming &amp; Blocked Deliveries</h3>`;
+  if (!diags.length) {
+    html += `<p class="muted">No underperforming or blocked deliveries detected.</p>`;
+  } else {
+    html += `<table><thead><tr><th>Delivery</th><th>Ad</th><th>Scope</th><th>Reasons</th></tr></thead><tbody>`;
+    for (const d of diags) {
+      html += `<tr><td><code>${escapeHtml(d.delivery_id)}</code></td><td><code>${escapeHtml(d.ad_id)}</code></td><td><code>${escapeHtml(d.scope_id)}</code></td><td>${d.reasons.map(escapeHtml).join("; ")}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="card"><h3>Active Ad Limits</h3>`;
+  const lims = ctx.scopes.flatMap((s) => (s.active_ad_limits || []).map((l) => ({ ...l, scope_id: s.scope_id })));
+  if (!lims.length) {
+    html += `<p class="muted">No active ad limits before ${escapeHtml(ctx.request.as_of)}.</p>`;
+  } else {
+    html += `<table><thead><tr><th>Limit ID</th><th>Ad</th><th>Scope</th><th>Cap</th><th>Reason</th></tr></thead><tbody>`;
+    for (const l of lims) {
+      html += `<tr><td><code>${escapeHtml(l.limit_id)}</code></td><td><code>${escapeHtml(l.ad_id)}</code></td><td><code>${escapeHtml(l.scope_id)}</code></td><td>$${l.max_spend_usd ?? "∞"}</td><td>${escapeHtml(l.reason)}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="card"><h3>A/B Experiments</h3><pre class="muted" style="white-space:pre-wrap;font-size:12px;">${escapeHtml(JSON.stringify(abs, null, 2))}</pre></div>`;
+  el("tab-diagnostics").innerHTML = html;
+}
+
+function renderCreativesTab(ctx, res, isAgent) {
+  const seen = new Map();
+  for (const sc of ctx.scopes || []) {
+    for (const dl of sc.deliveries || []) {
+      if (!seen.has(dl.ad_id)) seen.set(dl.ad_id, dl);
+    }
+  }
+  const recs = isAgent ? res.recommendation.creative_recommendations || [] : [];
+
+  let html = "";
+  if (recs.length) {
+    html += `<div class="card"><h3>AI Creative Recommendations</h3><ul>`;
+    for (const r of recs) {
+      html += `<li><strong>${escapeHtml(r.ad_variant_id || "Creative")}</strong> (${escapeHtml(r.element)}): ${escapeHtml(r.proposed_change)}</li>`;
+    }
+    html += `</ul></div>`;
+  }
+
+  html += `<div class="card"><h3>Ad Creative Assets</h3><div class="creative-grid">`;
+  for (const dl of seen.values()) {
+    const mediaHtml = (dl.media_urls || [])
+      .map((u) => (u.endsWith(".mp4") ? `<video src="${escapeHtml(u)}" controls style="width:100%;max-height:150px;"></video>` : `<img src="${escapeHtml(u)}" alt="${escapeHtml(dl.ad_id)}" />`))
+      .join("");
+    html += `
+      <div class="creative-card">
+        ${mediaHtml || `<div class="muted" style="padding:20px 0;font-size:12px;">Text-only ad</div>`}
+        <div><strong>${escapeHtml(dl.ad_id)}</strong> · <span class="pill pill-muted">${escapeHtml(dl.cta || "No CTA")}</span></div>
+        <p class="muted" style="font-size:12px;margin:6px 0 0;">${escapeHtml(dl.ad_copy || "")}</p>
+      </div>`;
+  }
+  html += `</div></div>`;
+  el("tab-creatives").innerHTML = html;
+}
+
+function renderTraceTab(res, isAgent) {
+  if (!isAgent) {
+    el("tab-trace").innerHTML = `<div class="card"><p class="muted">Click <strong>Run AI Analyst</strong> to execute tool calls, VLM creative inspection, and evidence validation.</p></div>`;
+    return;
+  }
+  const tr = res.trace || {};
+  const val = res.validation || {};
+  let html = `
+    <div class="card">
+      <h3>Validation Audit (${escapeHtml(val.verdict || "—")})</h3>
+      <p class="muted">Handled by: <code>${escapeHtml(tr.handled_by_provider)}:${escapeHtml(tr.handled_by_model)}</code> · Wall time: ${tr.wall_s ?? "—"}s · Tool calls: ${tr.tool_calls_count ?? 0}</p>
+      ${(val.evidence_issues || []).concat(val.reasoning_issues || [], val.decision_issues || []).map((i) => `<div class="pill pill-amber">${escapeHtml(i)}</div>`).join(" ") || `<span class="pill pill-green">All evidence, cutoff, and budget checks passed</span>`}
+    </div>
+    <div class="card"><h3>Execution Turns</h3>`;
+
+  for (const t of tr.turns || []) {
+    const tcs = (t.tool_calls || []).map((c) => `<code>${escapeHtml(c.name)}(${escapeHtml(JSON.stringify(c.arguments))})</code>`).join("<br>");
+    html += `
+      <div class="trace-turn">
+        <div><strong>Turn ${t.turn}</strong> · <code>${escapeHtml(t.provider)}:${escapeHtml(t.model)}</code> · ${t.wall_s}s · ${t.tokens?.prompt || 0}+${t.tokens?.output || 0} tok</div>
+        ${tcs ? `<div style="margin-top:6px;font-size:12px;">${tcs}</div>` : `<div class="muted" style="margin-top:6px;font-size:12px;">Final JSON response emitted</div>`}
+      </div>`;
+  }
+  html += `</div>`;
+  el("tab-trace").innerHTML = html;
+}
 
 el("load-dataset-btn").onclick = async () => {
   try {
@@ -226,5 +316,64 @@ el("load-dataset-btn").onclick = async () => {
     setStatus(err.message, true);
   }
 };
+
+el("probe-btn").onclick = async () => {
+  try {
+    el("probe-btn").disabled = true;
+    el("probe-results").innerHTML = `<span class="muted">Probing configured API endpoints...</span>`;
+    const data = await api("/api/providers/probe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ provider_chain: el("chain-input").value }),
+    });
+    el("probe-results").innerHTML = (data.providers || [])
+      .map((p) => `<div class="probe-row"><span><code>${escapeHtml(p.provider)}:${escapeHtml(p.model)}</code></span><span class="${p.ready ? "accent-green" : "muted"}">${escapeHtml(p.reason)}</span></div>`)
+      .join("");
+  } catch (err) {
+    el("probe-results").innerHTML = `<span class="pill pill-red">${escapeHtml(err.message)}</span>`;
+  } finally {
+    el("probe-btn").disabled = false;
+  }
+};
+
+el("preview-btn").onclick = async () => {
+  if (!state.activeId) return;
+  try {
+    setStatus("");
+    state.result = await api(`/api/preview?request_id=${encodeURIComponent(state.activeId)}`);
+    render();
+  } catch (err) {
+    setStatus(err.message, true);
+  }
+};
+
+el("analyze-btn").onclick = async () => {
+  if (!state.activeId) return;
+  try {
+    el("analyze-btn").disabled = true;
+    setStatus("Running multi-turn AI Campaign Analyst...");
+    state.result = await api("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ request_id: state.activeId, provider_chain: el("chain-input").value }),
+    });
+    await loadRequests();
+    render();
+    setStatus("");
+  } catch (err) {
+    setStatus(err.message, true);
+  } finally {
+    el("analyze-btn").disabled = false;
+  }
+};
+
+document.querySelectorAll(".tab").forEach((tab) => {
+  tab.onclick = () => {
+    document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+    tab.classList.add("active");
+    el(`tab-${tab.dataset.tab}`).classList.add("active");
+  };
+});
 
 init().catch((err) => setStatus(err.message, true));
