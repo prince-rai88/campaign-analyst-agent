@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campaign Analyst AI — Workbench</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">CA</div>
+        <div>
+          <h1>Campaign Analyst AI</h1>
+          <p class="muted">Budget, Creative &amp; Experiment Workbench</p>
+        </div>
+      </div>
+
+      <section class="panel">
+        <label class="field-label" for="data-dir-input">Dataset Directory</label>
+        <div class="input-row">
+          <input id="data-dir-input" type="text" placeholder="examples/sample_campaign" />
+          <button id="load-dataset-btn" class="btn btn-secondary">Load</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="field-label">Requests</span>
+          <span id="request-count" class="pill pill-muted">0</span>
+        </div>
+        <div id="request-list" class="request-list"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="field-label">API Provider Chain</span>
+          <button id="probe-btn" class="btn btn-xs btn-secondary">Probe</button>
+        </div>
+        <textarea id="chain-input" rows="3" class="chain-input" spellcheck="false"></textarea>
+        <div id="key-badges" class="badge-wrap"></div>
+        <div id="probe-results" class="probe-results"></div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <div>
+          <div class="title-row">
+            <h2 id="active-title">Select a request</h2>
+            <span id="verdict-badge" class="pill pill-muted">READY</span>
+          </div>
+          <p id="active-question" class="question-text muted">Load a campaign dataset from the left panel to inspect metrics, creatives, and AI recommendations.</p>
+        </div>
+        <div class="actions">
+          <button id="preview-btn" class="btn btn-secondary" disabled>Deterministic Preview</button>
+          <button id="analyze-btn" class="btn btn-primary" disabled>Run AI Analyst</button>
+        </div>
+      </header>
+
+      <div id="status-banner" class="status-banner hidden"></div>
+
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Budget</span>
+          <strong id="kpi-budget" class="kpi-value">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Allocated</span>
+          <strong id="kpi-allocated" class="kpi-value accent-green">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Unallocated</span>
+          <strong id="kpi-unallocated" class="kpi-value accent-amber">—</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Guardrail</span>
+          <strong id="kpi-guardrail" class="kpi-value">—</strong>
+        </div>
+      </section>
+
+      <section class="allocation-bar-wrap">
+        <div id="allocation-bar" class="allocation-bar"></div>
+        <div id="allocation-legend" class="allocation-legend"></div>
+      </section>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="plan">Budget &amp; Metrics</button>
+        <button class="tab" data-tab="diagnostics">Diagnostics &amp; A/B</button>
+        <button class="tab" data-tab="creatives">Creatives</button>
+        <button class="tab" data-tab="trace">Agent Trace</button>
+      </nav>
+
+      <section id="tab-plan" class="tab-content active"></section>
+      <section id="tab-diagnostics" class="tab-content"></section>
+      <section id="tab-creatives" class="tab-content"></section>
+      <section id="tab-trace" class="tab-content"></section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
