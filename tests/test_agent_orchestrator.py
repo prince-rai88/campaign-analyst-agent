@@ -119,6 +119,15 @@ class TestAgentOrchestrator(unittest.TestCase):
             self.assertEqual(audit["verdict"], "PASS", audit)
             self.assertEqual(ledger.summarize(1)["requests_by_provider"], {"gemini": 1})
 
+    def test_cli_version_flag(self) -> None:
+        from campaign_analyst import __version__
+        from campaign_analyst.cli import parse_args
+
+        with self.assertRaises(SystemExit) as ctx:
+            parse_args(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertEqual(__version__, "0.1.0")
+
 
 if __name__ == "__main__":
     unittest.main()

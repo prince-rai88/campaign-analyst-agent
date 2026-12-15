@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from . import __version__
 from .agent.orchestrator import CampaignAnalystAgent
 from .analysis.campaign import CampaignAnalyzer
 from .analysis.creative import CreativeAnalyzer
@@ -38,6 +39,7 @@ CSV_HEADER = [
 
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Run the AI Marketing Campaign Analyst Agent.")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--data-dir", type=Path, required=True, help="Directory containing campaign CSVs/SQLites, briefs/, and media/")
     p.add_argument("--requests-file", type=Path, default=None, help="Optional override path to requests CSV")
     p.add_argument("--request-id", nargs="+", dest="request_ids", help="Run only specific request_id(s)")

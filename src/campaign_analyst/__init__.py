@@ -11,7 +11,10 @@ from .llm.usage import UsageLedger
 from .tools.registry import ToolRegistry
 from .validation.evidence import PlanValidator
 
+__version__ = "0.1.0"
+
 __all__ = [
+    "__version__",
     "AnalystConfig",
     "BudgetOptimizer",
     "CampaignAnalystAgent",
