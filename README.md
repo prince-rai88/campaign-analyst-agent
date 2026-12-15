@@ -178,3 +178,9 @@ All unit and integration tests run offline using the synthetic `examples/sample_
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+---
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
