@@ -208,6 +208,9 @@ def make_handler(state: WebAppState):
                     return
                 self._send_file(target)
                 return
+            if path == "/api/health":
+                self._send_json({"status": "ok"})
+                return
             if path == "/api/status":
                 keys = {
                     "gemini": bool(os.getenv("GEMINI_API_KEY", "").strip()),

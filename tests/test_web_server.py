@@ -53,6 +53,10 @@ class TestWebServer(unittest.TestCase):
             return resp.status, json.loads(resp.read().decode("utf-8"))
 
     def test_static_pages_and_media_serving(self) -> None:
+        code_h, _, health_body = self._get("/api/health")
+        self.assertEqual(code_h, 200)
+        self.assertEqual(json.loads(health_body), {"status": "ok"})
+
         code, ctype, body = self._get("/")
         self.assertEqual(code, 200)
         self.assertIn("text/html", ctype)
