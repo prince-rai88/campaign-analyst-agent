@@ -3,10 +3,13 @@
 .env.*
 !.env.example
 
-# Python caches & virtual environments
+# Python caches, builds & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+build/
+dist/
+*.egg-info/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
