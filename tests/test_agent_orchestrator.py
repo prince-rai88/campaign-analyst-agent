@@ -128,6 +128,18 @@ class TestAgentOrchestrator(unittest.TestCase):
         self.assertEqual(ctx.exception.code, 0)
         self.assertEqual(__version__, "0.1.0")
 
+    def test_cli_list_requests(self) -> None:
+        import contextlib
+        import io
+        from campaign_analyst.cli import main
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = main(["--data-dir", str(SAMPLE_DATA_DIR), "--list-requests"])
+        self.assertEqual(code, 0)
+        lines = [line.strip() for line in buf.getvalue().splitlines() if line.strip()]
+        self.assertEqual(lines, ["req_01 (northstar_q4)", "req_02 (northstar_q4)"])
+
 
 if __name__ == "__main__":
     unittest.main()
