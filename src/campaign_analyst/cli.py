@@ -43,6 +43,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p.add_argument("--data-dir", type=Path, required=True, help="Directory containing campaign CSVs/SQLites, briefs/, and media/")
     p.add_argument("--requests-file", type=Path, default=None, help="Optional override path to requests CSV")
     p.add_argument("--request-id", nargs="+", dest="request_ids", help="Run only specific request_id(s)")
+    p.add_argument("--list-requests", action="store_true", help="List available request IDs from the dataset and exit")
     p.add_argument("--limit", type=int, default=0, help="Limit number of requests to process")
     p.add_argument("--output", type=Path, default=Path("outputs/recommendations.csv"), help="Output recommendations CSV path")
     p.add_argument("--traces-dir", type=Path, default=Path("outputs/traces"), help="Directory to store per-request execution traces")
@@ -68,6 +69,15 @@ def main(argv: Optional[list[str]] = None) -> int:
         cfg.vision_model = args.vision_model.strip()
 
     repo = CampaignRepository(cfg.data_dir, requests_file=args.requests_file)
+    if args.list_requests:
+        for rid in repo.list_request_ids():
+            req = repo.requests.get(rid, {})
+            campaign = req.get("campaign_id", "")
+            as_of = req.get("as_of_date", "")
+            details = " ".join(part for part in (campaign, as_of) if part)
+            print(f"{rid} ({details})" if details else rid)
+        return 0
+
     analyzer = CampaignAnalyzer(repo)
     optimizer = BudgetOptimizer(analyzer)
 
