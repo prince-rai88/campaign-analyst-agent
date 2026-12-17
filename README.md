@@ -1,6 +1,24 @@
+<div align="center">
+
 # Campaign Analyst AI
 
-An independent, tool-calling **AI Marketing Campaign Analyst Agent** that audits multi-channel campaign performance, inspects image and video ad creatives, validates A/B experiments, and generates evidence-backed budget allocations with deterministic financial guarantees.
+**Tool-calling AI Marketing Campaign Analyst Agent with deterministic financial guardrails, multimodal creative review, and a local web workbench.**
+
+[![CI](https://img.shields.io/github/actions/workflow/status/prince-rai88/campaign-analyst-agent/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/prince-rai88/campaign-analyst-agent/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=for-the-badge)](LICENSE)
+[![Providers](https://img.shields.io/badge/LLM-Gemini%20%7C%20Groq%20%7C%20Mistral-6366F1?style=for-the-badge)](#setup)
+
+<br/>
+
+[![Quick Start](https://img.shields.io/badge/▶_Quick_Start-111827?style=for-the-badge)](#setup)
+[![Web Workbench](https://img.shields.io/badge/🖥_Web_Workbench-0EA5E9?style=for-the-badge)](#run-the-web-dashboard)
+[![CLI Usage](https://img.shields.io/badge/⌨_CLI_Usage-4F46E5?style=for-the-badge)](#run-on-the-included-sample-dataset)
+[![Architecture](https://img.shields.io/badge/⚙_Architecture-334155?style=for-the-badge)](#architecture)
+[![Sample Data](https://img.shields.io/badge/📊_Sample_Dataset-059669?style=for-the-badge)](examples/sample_campaign)
+[![Run Tests](https://img.shields.io/badge/✓_Run_Tests-1E293B?style=for-the-badge)](#running-tests)
+
+</div>
 
 ---
 
@@ -120,6 +138,14 @@ campaign-analyst-ui --data-dir examples/sample_campaign --port 8000
 *(Or without `pip install -e .`: `PYTHONPATH=src python3 -m campaign_analyst.web --data-dir examples/sample_campaign --port 8000`, then open `http://127.0.0.1:8000` in your browser.)*
 
 ### Run on the Included Sample Dataset
+
+Inspect available requests offline without making any API calls:
+
+```bash
+campaign-analyst --data-dir examples/sample_campaign --list-requests
+```
+
+Run the full analysis and audit pipeline:
 
 ```bash
 campaign-analyst \
