@@ -17,6 +17,7 @@
 [![Architecture](https://img.shields.io/badge/⚙_Architecture-334155?style=for-the-badge)](#architecture)
 [![Sample Data](https://img.shields.io/badge/📊_Sample_Dataset-059669?style=for-the-badge)](examples/sample_campaign)
 [![Run Tests](https://img.shields.io/badge/✓_Run_Tests-1E293B?style=for-the-badge)](#running-tests)
+[![Contributing](https://img.shields.io/badge/🤝_Contributing-0F766E?style=for-the-badge)](CONTRIBUTING.md)
 
 </div>
 
@@ -143,6 +144,7 @@ Inspect available requests offline without making any API calls:
 
 ```bash
 campaign-analyst --data-dir examples/sample_campaign --list-requests
+campaign-analyst --data-dir examples/sample_campaign --list-requests --json
 ```
 
 Run the full analysis and audit pipeline:
