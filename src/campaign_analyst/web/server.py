@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Optional
 from urllib.parse import parse_qs, unquote, urlparse
 
+from .. import __version__
 from ..agent.orchestrator import CampaignAnalystAgent
 from ..analysis.campaign import CampaignAnalyzer
 from ..analysis.creative import CreativeAnalyzer
@@ -315,6 +316,7 @@ def create_server(
 
 def main(argv: Optional[list[str]] = None) -> int:
     p = argparse.ArgumentParser(description="Launch the Campaign Analyst AI web dashboard.")
+    p.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     p.add_argument("--data-dir", type=Path, default=Path("examples/sample_campaign"), help="Campaign dataset directory")
     p.add_argument("--host", default="127.0.0.1", help="Bind host (default: 127.0.0.1)")
     p.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
