@@ -138,7 +138,24 @@ class TestAgentOrchestrator(unittest.TestCase):
             code = main(["--data-dir", str(SAMPLE_DATA_DIR), "--list-requests"])
         self.assertEqual(code, 0)
         lines = [line.strip() for line in buf.getvalue().splitlines() if line.strip()]
-        self.assertEqual(lines, ["req_01 (northstar_q4)", "req_02 (northstar_q4)"])
+        self.assertEqual(
+            lines,
+            ["req_01 (northstar_q4 2026-11-15)", "req_02 (northstar_q4 2026-11-15)"],
+        )
+
+    def test_cli_list_requests_json(self) -> None:
+        import contextlib
+        import io
+        from campaign_analyst.cli import main
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = main(["--data-dir", str(SAMPLE_DATA_DIR), "--list-requests", "--json"])
+        self.assertEqual(code, 0)
+        payload = json.loads(buf.getvalue())
+        self.assertEqual([row["request_id"] for row in payload], ["req_01", "req_02"])
+        self.assertEqual(payload[0]["as_of"], "2026-11-15")
+        self.assertEqual(payload[0]["budget_usd"], "200")
 
 
 if __name__ == "__main__":
