@@ -44,6 +44,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p.add_argument("--requests-file", type=Path, default=None, help="Optional override path to requests CSV")
     p.add_argument("--request-id", nargs="+", dest="request_ids", help="Run only specific request_id(s)")
     p.add_argument("--list-requests", action="store_true", help="List available request IDs from the dataset and exit")
+    p.add_argument("--json", action="store_true", dest="json_output", help="Emit JSON output (currently applies to --list-requests)")
     p.add_argument("--limit", type=int, default=0, help="Limit number of requests to process")
     p.add_argument("--output", type=Path, default=Path("outputs/recommendations.csv"), help="Output recommendations CSV path")
     p.add_argument("--traces-dir", type=Path, default=Path("outputs/traces"), help="Directory to store per-request execution traces")
@@ -70,12 +71,26 @@ def main(argv: Optional[list[str]] = None) -> int:
 
     repo = CampaignRepository(cfg.data_dir, requests_file=args.requests_file)
     if args.list_requests:
+        rows = []
         for rid in repo.list_request_ids():
             req = repo.requests.get(rid, {})
             campaign = req.get("campaign_id", "")
-            as_of = req.get("as_of_date", "")
-            details = " ".join(part for part in (campaign, as_of) if part)
-            print(f"{rid} ({details})" if details else rid)
+            as_of = req.get("as_of") or req.get("as_of_date", "")
+            if args.json_output:
+                rows.append(
+                    {
+                        "request_id": rid,
+                        "campaign_id": campaign,
+                        "as_of": as_of,
+                        "budget_usd": req.get("budget_usd", ""),
+                        "objective": req.get("objective", ""),
+                    }
+                )
+            else:
+                details = " ".join(part for part in (campaign, as_of) if part)
+                print(f"{rid} ({details})" if details else rid)
+        if args.json_output:
+            print(json.dumps(rows, indent=2))
         return 0
 
     analyzer = CampaignAnalyzer(repo)
