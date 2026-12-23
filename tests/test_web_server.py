@@ -130,6 +130,13 @@ class TestWebServer(unittest.TestCase):
                 self.assertEqual(data["validation"]["verdict"], "PASS")
                 self.assertEqual(data["recommendation"]["unallocated_budget_usd"], 0)
 
+    def test_web_cli_version_flag(self) -> None:
+        from campaign_analyst.web.server import main
+
+        with self.assertRaises(SystemExit) as ctx:
+            main(["--version"])
+        self.assertEqual(ctx.exception.code, 0)
+
 
 if __name__ == "__main__":
     unittest.main()
