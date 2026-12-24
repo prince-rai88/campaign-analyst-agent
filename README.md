@@ -204,8 +204,11 @@ Outputs generated under `outputs/` (gitignored):
 All unit and integration tests run offline using the synthetic `examples/sample_campaign/` fixture and deterministic stubs (no live API keys required):
 
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
+make test
+# or: PYTHONPATH=src python3 -m unittest discover -s tests -v
 ```
+
+Convenient [Makefile](Makefile) targets are also available for local workflows (`make list-sample`, `make run-sample`, `make ui`, `make clean`).
 
 ---
 
